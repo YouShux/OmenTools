@@ -56,13 +56,14 @@ public static unsafe class AtkUnitBaseExtension
             if (windowNode is null)
                 return;
 
+            addon.SetSize((ushort)newSize.X, (ushort)newSize.Y);
+
             windowNode->SetWidth((ushort)newSize.X);
             windowNode->SetHeight((ushort)newSize.Y);
 
             if (addon.WindowHeaderCollisionNode is not null)
                 addon.WindowHeaderCollisionNode->SetWidth((ushort)(newSize.X - 14.0f));
 
-            addon.SetSize((ushort)newSize.X, (ushort)newSize.Y);
             windowNode->Component->UldManager.UpdateDrawNodeList();
             addon.UpdateCollisionNodeList(false);
         }
