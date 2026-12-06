@@ -2,7 +2,6 @@ using Lumina.Excel.Sheets;
 using OmenTools.Dalamud.DataShare.Attributes;
 using OmenTools.Info.Lumina.ExtraSheets;
 using OmenTools.Interop.Game.Lumina;
-using OmenTools.OmenService;
 using Action = Lumina.Excel.Sheets.Action;
 using Status = Lumina.Excel.Sheets.Status;
 
@@ -47,7 +46,7 @@ public static class Sheets
                               .ThenBy(x => x.ClassJobLevel)
                               .ToDictionary(x => x.RowId, x => x)
         );
-    
+
     [DataShareTag]
     private const string PVP_ACTIONS_TAG = "OmenTools.Info.Game.Data.Sheets.PVPActions";
 
@@ -123,6 +122,18 @@ public static class Sheets
                           x.RowId != 1200 // 排除亚马乌罗提
                     )
                     .ToDictionary(x => x.RowId, x => x);
+
+    public static (uint DataCenterID, uint[] WorldIDs)[] CNDataCenterWorlds { get; } =
+    [
+        // 陆行鸟
+        (101, [1042, 1044, 1081, 1060, 1167, 1173, 1174, 1175]),
+        // 莫古力
+        (102, [1170, 1171, 1172, 1076, 1113, 1121, 1166, 1176]),
+        // 猫小胖
+        (103, [1043, 1169, 1106, 1045, 1177, 1178, 1179]),
+        // 豆豆柴
+        (104, [1192, 1183, 1180, 1186, 1201])
+    ];
 
     /*IDalamudPluginInterface.Instance().GetOrCreateData
     (
@@ -238,9 +249,9 @@ public static class Sheets
             SPEED_DETECTION_ZONES_TAG,
             () =>
             {
-                HashSet<uint> limitedIntendedUse = !GameState.IsGL
-                                                       ? [1, 18, 31, 41, 47, 48, 52, 53, 61]
-                                                       : [18, 31, 41, 48, 52, 53];
+                HashSet<uint> limitedIntendedUse = !GameState.IsGL ?
+                                                       [1, 18, 31, 41, 47, 48, 52, 53, 61] :
+                                                       [18, 31, 41, 48, 52, 53];
                 return LuminaGetter.Get<TerritoryType>()
                                    .Where(x => limitedIntendedUse.Contains(x.TerritoryIntendedUse.RowId))
                                    .ToDictionary(x => x.RowId, x => x);
@@ -270,7 +281,7 @@ public static class Sheets
                               .Where(x => x.TargetArea)
                               .ToDictionary(x => x.RowId, x => x)
         );
-    
+
     [DataShareTag]
     private const string MAP_TO_FINAL_TEXTURE_MAP_TAG = "OmenTools.Info.Game.Data.Sheets.MapToFinalTextureMap";
 
@@ -284,7 +295,9 @@ public static class Sheets
 
                 var result = new Dictionary<uint, Map>
                 (
-                    maps.TryGetNonEnumeratedCount(out var count) ? count : 0
+                    maps.TryGetNonEnumeratedCount(out var count) ?
+                        count :
+                        0
                 );
 
                 var     groupRowIDs   = new List<uint>();
@@ -332,16 +345,16 @@ public static class Sheets
                     var span  = id.AsSpan();
                     var slash = span.IndexOf('/');
 
-                    return slash >= 0
-                               ? span[..slash]
-                               : span;
+                    return slash >= 0 ?
+                               span[..slash] :
+                               span;
                 }
             }
         );
-    
+
     [DataShareTag]
     private const string PLAYER_SEARCH_PLACE_NAME_TO_ZONES_TAG = "OmenTools.Info.Game.Data.Sheets.PlayerSearchPlaceNameToZones";
-    
+
     public static Dictionary<uint, HashSet<uint>> PlayerSearchPlaceNameToZones { get; } =
         IDalamudPluginInterface.Instance().GetOrCreateData
         (
@@ -363,7 +376,7 @@ public static class Sheets
                                                   .ToHashSet()
                               )
         );
-    
+
     [DataShareTag]
     private const string PLAYER_SEARCH_PLACE_NAMES_TAG = "OmenTools.Info.Game.Data.Sheets.PlayerSearchPlaceNames";
 
