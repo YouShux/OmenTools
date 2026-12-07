@@ -223,12 +223,14 @@ public sealed class ItemSourceInfo
                 continue;
             }
 
+            /*
             if (handlerType == EventHandlerType.FcShop)
             {
                 var fccShop = LuminaGetter.GetRowOrDefault<FccShop>(npcData);
                 AddFccShop(fccShop, npcBase, resident, ref itemToItemShopInfos, ref npcIDToLocations);
                 continue;
             }
+            */
 
             if (handlerType == EventHandlerType.PreHandler)
             {
@@ -338,12 +340,14 @@ public sealed class ItemSourceInfo
                         continue;
                     }
 
+                    /*
                     if (argHandlerType == EventHandlerType.FcShop)
                     {
                         var shop = LuminaGetter.GetRowOrDefault<FccShop>(arg);
                         AddFccShop(shop, npcBase, resident, ref itemToItemShopInfos, ref npcIDToLocations);
                         continue;
                     }
+                    */
 
                     if (argHandlerType == EventHandlerType.SpecialShop)
                     {
@@ -441,7 +445,9 @@ public sealed class ItemSourceInfo
 
                 string GetNameFromKey(string key)
                 {
-                    return MJISpecialShopNames.TryGetValue(key, out var str) ? str : string.Empty;
+                    return MJISpecialShopNames.TryGetValue(key, out var str) ?
+                               str :
+                               string.Empty;
                 }
             case 1018655:
                 AddSpecialItem(LuminaGetter.GetRowOrDefault<SpecialShop>(1769743), npcBase, resident, ref itemToItemShopInfos, ref npcIDToLocations);
@@ -629,9 +635,9 @@ public sealed class ItemSourceInfo
             {
                 var item = receiveItem.Item.Value;
                 var achievementDescription = shopType == ItemShopType.Achievement &&
-                                             context.AchievementDescriptions.TryGetValue(item.RowId, out var description)
-                                                 ? description
-                                                 : string.Empty;
+                                             context.AchievementDescriptions.TryGetValue(item.RowId, out var description) ?
+                                                 description :
+                                                 string.Empty;
 
                 AddItemGeneral
                 (
@@ -664,7 +670,9 @@ public sealed class ItemSourceInfo
         var npcID       = npcBase.RowId;
         var npcName     = resident.Singular.ToString();
         var npcLocation = npcIDToLocations.GetValueOrDefault(npcID);
-        var shopName    = shop != null ? $"{shop}\n{gilShop.Name}" : gilShop.Name.ToString();
+        var shopName = shop != null ?
+                           $"{shop}\n{gilShop.Name}" :
+                           gilShop.Name.ToString();
 
         foreach (var item in items)
         {
@@ -746,14 +754,16 @@ public sealed class ItemSourceInfo
             foreach (var series in seriesCollection)
             {
                 var specialShop = series.SpecialShop.Value;
-                var shop = string.IsNullOrEmpty(prefix)
-                               ? $"{category.Value.Name}\n{specialShop.Name}"
-                               : $"{prefix}\n{category.Value.Name}\n{specialShop.Name}";
+                var shop = string.IsNullOrEmpty(prefix) ?
+                               $"{category.Value.Name}\n{specialShop.Name}" :
+                               $"{prefix}\n{category.Value.Name}\n{specialShop.Name}";
                 AddSpecialItem(specialShop, npcBase, resident, ref itemToItemShopInfos, ref npcIDToLocations, shop: shop);
             }
         }
     }
 
+    // FccShop 消耗货币为部队战绩，102233 属于 Addon 表而非 Item 表，暂排除构建以待后续架构重写时统一处理
+    /*
     private static void AddFccShop
     (
         FccShop                               shop,
@@ -783,6 +793,7 @@ public sealed class ItemSourceInfo
             );
         }
     }
+    */
 
     private static void AddItemsInPrehandler
     (
@@ -1109,7 +1120,7 @@ public sealed class ItemSourceInfo
                    or EventHandlerType.CustomTalk
                    or EventHandlerType.GcShop
                    or EventHandlerType.SpecialShop
-                   or EventHandlerType.FcShop
+                   // or EventHandlerType.FcShop
                    or EventHandlerType.TopicSelect
                    or EventHandlerType.PreHandler
                    or EventHandlerType.InclusionShop
@@ -1124,17 +1135,17 @@ public sealed class ItemSourceInfo
         if (costType == 3 && Currencies.TryGetValue(itemID, out var currencyItemID))
             return LuminaGetter.GetRowOrDefault<Item>(currencyItemID);
 
-        return itemID is >= 8 or 0
-            ? LuminaGetter.GetRowOrDefault<Item>(itemID)
-            : specialShop.UseCurrencyType switch
-            {
-                16 => LuminaGetter.GetRowOrDefault<Item>(Currencies[itemID]),
-                8  => LuminaGetter.GetRowOrDefault<Item>(1),
-                4 => CurrentBuildContext.TomestoneItemIDs.TryGetValue(itemID, out tomestoneItemID)
-                         ? LuminaGetter.GetRowOrDefault<Item>(tomestoneItemID)
-                         : LuminaGetter.GetRowOrDefault<Item>(itemID),
-                _ => LuminaGetter.GetRowOrDefault<Item>(itemID)
-            };
+        return itemID is >= 8 or 0 ?
+                   LuminaGetter.GetRowOrDefault<Item>(itemID) :
+                   specialShop.UseCurrencyType switch
+                   {
+                       16 => LuminaGetter.GetRowOrDefault<Item>(Currencies[itemID]),
+                       8  => LuminaGetter.GetRowOrDefault<Item>(1),
+                       4 => CurrentBuildContext.TomestoneItemIDs.TryGetValue(itemID, out tomestoneItemID) ?
+                                LuminaGetter.GetRowOrDefault<Item>(tomestoneItemID) :
+                                LuminaGetter.GetRowOrDefault<Item>(itemID),
+                       _ => LuminaGetter.GetRowOrDefault<Item>(itemID)
+                   };
     }
 
     #endregion
@@ -1257,7 +1268,7 @@ public sealed class ItemSourceInfo
         {
             if (npcLocation == null)
                 return;
-            
+
             ref var itemInfo = ref CollectionsMarshal.GetValueRefOrAddDefault(itemInfos, itemID, out var exists);
 
             if (!exists || itemInfo == null)
@@ -1308,7 +1319,7 @@ public sealed class ItemSourceInfo
         CustomTalk       = 0x000B,
         GcShop           = 0x0016,
         SpecialShop      = 0x001B,
-        FcShop           = 0x002A,
+        // FcShop           = 0x002A,
         TopicSelect      = 0x0032,
         PreHandler       = 0x0036,
         InclusionShop    = 0x003a,
@@ -1316,7 +1327,7 @@ public sealed class ItemSourceInfo
     }
 
     #region 常量
-    
+
     private const string DEFAULT_SHOP_NAME = "アイテムの購入";
 
     private static readonly FrozenDictionary<uint, uint> Currencies = new Dictionary<uint, uint>
