@@ -67,5 +67,10 @@ public enum TooltipItemGroupFlags
     /// <summary>
     ///     商店售价 (StringArray index 63)
     /// </summary>
-    ShopSellingPrice = 1 << 19
+    ShopSellingPrice = 1 << 19,
+
+    /// <summary>
+    ///     已收录 / 已解锁标识（图标右下角对号）
+    /// </summary>
+    Collected = 1 << 21
 }

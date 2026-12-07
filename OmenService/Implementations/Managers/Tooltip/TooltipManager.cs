@@ -92,6 +92,39 @@ public unsafe class TooltipManager : OmenServiceBase<TooltipManager>
         itemOriginalTexts[(int)target];
 
     /// <summary>
+    ///     获取原始物品工具信息分组标志
+    /// </summary>
+    /// <remarks>
+    ///     请确保在 <see cref="ItemTooltipUpdateDelegate" /> 期间调用
+    /// </remarks>
+    public TooltipItemGroupFlags GetOriginalItemTooltipGroupFlags() =>
+        itemOriginalGroupFlags;
+
+    /// <summary>
+    ///     设置物品工具信息分组标志
+    /// </summary>
+    /// <remarks>
+    ///     请确保在 <see cref="ItemTooltipUpdateDelegate" /> 期间调用
+    /// </remarks>
+    public void SetItemTooltipGroupFlag
+    (
+        TooltipItemGroupFlags flags,
+        bool                  enabled = true
+    )
+    {
+        if (enabled)
+        {
+            itemSetGroupFlags   |= flags;
+            itemClearGroupFlags &= ~flags;
+        }
+        else
+        {
+            itemClearGroupFlags |= flags;
+            itemSetGroupFlags   &= ~flags;
+        }
+    }
+
+    /// <summary>
     ///     获取原始技能工具信息文本
     /// </summary>
     /// <remarks>
@@ -151,6 +184,10 @@ public unsafe class TooltipManager : OmenServiceBase<TooltipManager>
 
     private readonly ConcurrentDictionary<Type, ImmutableList<Delegate>> methodsCollection = [];
 
+    private TooltipItemGroupFlags itemOriginalGroupFlags;
+    private TooltipItemGroupFlags itemSetGroupFlags;
+    private TooltipItemGroupFlags itemClearGroupFlags;
+
     #endregion
 
     protected override void Init()
@@ -183,8 +220,9 @@ public unsafe class TooltipManager : OmenServiceBase<TooltipManager>
 
         if (currentItemInfo != lastItemInfo)
         {
-            lastItemInfo      = currentItemInfo;
-            itemOriginalTexts = new ReadOnlySeString[65];
+            lastItemInfo           = currentItemInfo;
+            itemOriginalGroupFlags = itemGroupFlags;
+            itemOriginalTexts      = new ReadOnlySeString[65];
 
             DLog.Verbose($"[{nameof(TooltipManager)}] 物品工具提示内容刷新: {lastItemInfo}");
 
@@ -210,6 +248,9 @@ public unsafe class TooltipManager : OmenServiceBase<TooltipManager>
         // 这里是文本修改
         if (!methodsCollection.TryGetValue(typeof(ItemTooltipUpdateDelegate), out var itemDelegates))
             return;
+
+        itemSetGroupFlags   = TooltipItemGroupFlags.None;
+        itemClearGroupFlags = TooltipItemGroupFlags.None;
 
         // 收集
         var modificationsByTarget = new Dictionary
@@ -380,13 +421,19 @@ public unsafe class TooltipManager : OmenServiceBase<TooltipManager>
                 emptiedTargets.Add(target);
         }
 
-        SetItemTooltipGroupFlags(numberArrayData, modificationsByTarget.Keys);
+        var finalGroupFlags = itemOriginalGroupFlags |
+                              ResolveItemTooltipGroupFlags(itemOriginalGroupFlags, modificationsByTarget.Keys);
 
         if (emptiedTargets.Count > 0)
-        {
-            ClearItemTooltipGroupFlags(numberArrayData, emptiedTargets);
+            finalGroupFlags &= ~ResolveItemTooltipGroupFlags(itemOriginalGroupFlags, emptiedTargets);
+
+        finalGroupFlags |= itemSetGroupFlags;
+        finalGroupFlags &= ~itemClearGroupFlags;
+
+        numberArrayData->IntArray[5] = (int)finalGroupFlags;
+
+        if (emptiedTargets.Count > 0)
             RecalculateItemDetailLayout(numberArrayData, stringArrayData);
-        }
     }
 
     // 让物品全部支持换行
@@ -792,37 +839,13 @@ public unsafe class TooltipManager : OmenServiceBase<TooltipManager>
         };
     }
 
-    private static void SetItemTooltipGroupFlags
-    (
-        NumberArrayData*             numberArrayData,
-        IEnumerable<TooltipItemType> modifiedTargets
-    )
-    {
-        var flagsToSet = ResolveItemTooltipGroupFlags(numberArrayData, modifiedTargets);
-
-        if (flagsToSet != 0)
-            numberArrayData->IntArray[5] |= (int)flagsToSet;
-    }
-
-    private static void ClearItemTooltipGroupFlags
-    (
-        NumberArrayData*             numberArrayData,
-        IEnumerable<TooltipItemType> emptiedTargets
-    )
-    {
-        var flagsToClear = ResolveItemTooltipGroupFlags(numberArrayData, emptiedTargets);
-
-        if (flagsToClear != 0)
-            numberArrayData->IntArray[5] &= ~(int)flagsToClear;
-    }
-
     private static TooltipItemGroupFlags ResolveItemTooltipGroupFlags
     (
-        NumberArrayData*             numberArrayData,
+        TooltipItemGroupFlags        baseFlags,
         IEnumerable<TooltipItemType> targets
     )
     {
-        var                   isHeaderStatsMode = (GetItemTooltipGroupFlags(numberArrayData) & TooltipItemGroupFlags.HeaderStatsGroup) != 0;
+        var                   isHeaderStatsMode = (baseFlags & TooltipItemGroupFlags.HeaderStatsGroup) != 0;
         TooltipItemGroupFlags flagsToSet        = 0;
 
         foreach (var target in targets)
