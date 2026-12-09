@@ -200,7 +200,10 @@ public class ImageHelper
             return field = httpClientHelper.Get
                    (
                        "OmenTools.ImageHelper",
-                       client => client.Timeout = TimeSpan.FromSeconds(30)
+                       new HTTPClientOptions
+                       {
+                           Timeout = TimeSpan.FromSeconds(30)
+                       }
                    );
         }
     }
@@ -223,7 +226,6 @@ public class ImageHelper
         globalCancelSource.Cancel();
         ClearAll();
         globalCancelSource.Dispose();
-        HTTPClient.Dispose();
     }
 
     #endregion
