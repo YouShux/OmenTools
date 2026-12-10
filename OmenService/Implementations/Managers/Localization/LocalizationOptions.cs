@@ -23,4 +23,6 @@ public sealed class LocalizationOptions
     public TimeSpan ReloadDebounce { get; init; } = TimeSpan.FromSeconds(3);
 
     public string LoggerTag { get; init; } = nameof(LocalizationManager);
+
+    public bool ReturnKeyOnMissing { get; init; } = true;
 }

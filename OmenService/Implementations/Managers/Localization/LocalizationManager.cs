@@ -378,7 +378,7 @@ public sealed class LocalizationManager : OmenServiceBase<LocalizationManager>
             resources.Add(resource);
         }
 
-        return new(language, EnumerateAvailableLanguages(options), [.. resources], options.LoggerTag);
+        return new(language, EnumerateAvailableLanguages(options), [.. resources], options.LoggerTag, options.ReturnKeyOnMissing);
     }
 
     private static List<Language> EnumerateResourceLanguages
@@ -519,7 +519,9 @@ public sealed class LocalizationManager : OmenServiceBase<LocalizationManager>
         if (snapshot.MissingKeys.TryAdd(key, 0))
             DLog.Error($"[{snapshot.LoggerTag}] 未在当前语言链中找到本地化键 {key}");
 
-        return key;
+        return snapshot.ReturnKeyOnMissing ?
+                   key :
+                   string.Empty;
     }
 
     private static void LogFormatError
@@ -557,11 +559,12 @@ public sealed class LocalizationManager : OmenServiceBase<LocalizationManager>
         Language                           language,
         FrozenDictionary<Language, string> availableLanguages,
         FrozenDictionary<string, string>[] resources,
-        string                             loggerTag
+        string                             loggerTag,
+        bool                               returnKeyOnMissing
     )
     {
         public static LanguageSnapshot Empty { get; } =
-            new(Language.None, FrozenDictionary<Language, string>.Empty, [], nameof(LocalizationManager));
+            new(Language.None, FrozenDictionary<Language, string>.Empty, [], nameof(LocalizationManager), true);
 
         public Language Language { get; } = language;
 
@@ -570,6 +573,8 @@ public sealed class LocalizationManager : OmenServiceBase<LocalizationManager>
         public FrozenDictionary<string, string>[] Resources { get; } = resources;
 
         public string LoggerTag { get; } = loggerTag;
+
+        public bool ReturnKeyOnMissing { get; } = returnKeyOnMissing;
 
         public ConcurrentDictionary<string, ReadOnlySeString> PlainTextSeCache { get; } = new(StringComparer.Ordinal);
 
